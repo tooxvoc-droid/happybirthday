@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harapan &amp; Catatan — Natasya Wulandari</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    @keyframes heartBurst {
+      0% { transform: translateY(0px) scale(0.6) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-160px) scale(1.35) rotate(18deg); opacity: 0; }
+    }
+    @keyframes notePop {
+      0% { transform: translateY(10px) scale(0.95); opacity: 0; }
+      100% { transform: translateY(0px) scale(1); opacity: 1; }
+    }
+    @keyframes floatPetal {
+      0% { transform: translateY(0px) translateX(0px) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.55; }
+      85% { opacity: 0.45; }
+      100% { transform: translateY(-110px) translateX(14px) rotate(24deg); opacity: 0; }
+    }
+
+    .anim-note-pop { animation: notePop 320ms cubic-bezier(0.2, 0, 0, 1) forwards; }
+    .anim-petal-1 { animation: floatPetal 6.5s ease-in-out infinite; }
+    .anim-petal-2 { animation: floatPetal 8s ease-in-out 1.8s infinite; }
+    .anim-petal-3 { animation: floatPetal 7.2s ease-in-out 3.2s infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .anim-petal-1, .anim-petal-2, .anim-petal-3 { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary">
+
+  <div class="relative min-h-screen max-w-md mx-auto bg-surface overflow-x-hidden flex flex-col justify-between">
+    <!-- Ambient Floating Petals -->
+    <div class="fixed inset-0 max-w-md mx-auto pointer-events-none overflow-hidden z-0" aria-hidden="true">
+      <span class="anim-petal-1 absolute left-[12%] top-[28%] w-2.5 h-2.5 rounded-full bg-primary-container/30"></span>
+      <span class="anim-petal-2 absolute right-[16%] top-[48%] w-2 h-2 rounded-full bg-secondary-container/40"></span>
+      <span class="anim-petal-3 absolute left-[24%] bottom-[24%] w-3 h-2 rounded-full bg-primary-container/25"></span>
+    </div>
+
+    <!-- Burst Layer -->
+    <div id="burst-layer" class="fixed inset-0 max-w-md mx-auto pointer-events-none overflow-hidden z-40" aria-hidden="true"></div>
+
+    <!-- Editorial Masthead -->
+    <header class="relative z-10 px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between border-b border-outline-variant/60">
+      <span class="font-headline text-body-lg italic text-primary" data-design-text-token="body-lg">Untuk Natasya</span>
+      <div class="flex items-center gap-gutter-xs" aria-label="Bab 3 dari 4">
+        <a href="../ucapan-ulang-tahun/UcapanUlangTahun.html" aria-label="Ke Bab 1: Sampul" class="w-1.5 h-1 rounded-full bg-outline-variant hover:bg-primary transition-colors"></a>
+        <a href="../tiup-lilin/TiupLilin.html" aria-label="Ke Bab 2: Tiup Lilin" class="w-1.5 h-1 rounded-full bg-outline-variant hover:bg-primary transition-colors"></a>
+        <span class="w-4 h-1 rounded-full bg-primary"></span>
+        <a href="../pesan-rahasia/PesanRahasia.html" aria-label="Ke Bab 4: Pesan Rahasia" class="w-1.5 h-1 rounded-full bg-outline-variant hover:bg-primary transition-colors"></a>
+        <span class="ml-1 font-label text-label-sm text-primary" data-design-text-token="label-sm">03/04</span>
+      </div>
+    </header>
+
+    <main class="relative z-10 flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-xl">
+      <!-- Wish Jar Section -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline justify-between border-b border-outline-variant/60 pb-gutter-xs">
+          <h1 class="font-headline text-headline-lg-mobile text-on-surface" data-design-text-token="headline-lg-mobile">Toples Harapan</h1>
+          <span id="wish-count-text" class="font-label text-label-sm text-primary" data-design-text-token="label-sm">5 DOA TERSIMPAN</span>
+        </div>
+
+        <div class="bg-surface-container-low rounded-md p-gutter-md border border-outline-variant/50 shadow-sm flex items-center gap-gutter-md">
+          <button
+            id="draw-wish-btn"
+            type="button"
+            aria-label="Ketuk toples untuk mengambil satu doa manis"
+            class="group shrink-0 w-20 h-24 flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm"
+          >
+            <svg id="wish-jar-svg" viewBox="0 0 88 104" class="w-full h-full transition-transform duration-state-change ease-state-change group-hover:scale-105 group-active:scale-95" aria-hidden="true">
+              <!-- Cork / Lid -->
+              <rect x="26" y="6" width="36" height="10" rx="4" fill="#982147" />
+              <rect x="22" y="14" width="44" height="5" rx="2.5" fill="#B83B5E" />
+              <!-- Glass Jar Body -->
+              <rect x="14" y="20" width="60" height="74" rx="18" fill="#FFFFFF" stroke="#DDBFC3" stroke-width="2" />
+              <!-- Glass Highlight -->
+              <path d="M22 30 L22 80" stroke="#FFE9EB" stroke-width="3" stroke-linecap="round" />
+              <!-- Ribbon Bow around Neck -->
+              <path d="M18 22 Q44 28 70 22" fill="none" stroke="#B83B5E" stroke-width="3" stroke-linecap="round" />
+              <circle cx="44" cy="25" r="3.5" fill="#982147" />
+              <!-- Folded Love Notes & Hearts Inside -->
+              <rect x="24" y="58" width="18" height="12" rx="3" fill="#FFB1C0" transform="rotate(-14 33 64)" />
+              <rect x="44" y="48" width="18" height="12" rx="3" fill="#FC9E82" transform="rotate(16 53 54)" />
+              <rect x="30" y="72" width="22" height="12" rx="3" fill="#FFE3E6" transform="rotate(6 41 78)" />
+              <circle cx="56" cy="74" r="5" fill="#B83B5E" opacity="0.85" />
+              <circle cx="32" cy="46" r="3.5" fill="#FFB1C0" />
+            </svg>
+          </button>
+
+          <div class="flex-1 flex flex-col gap-gutter-sm">
+            <p id="wish-note-text" class="font-headline text-body-lg text-on-surface text-pretty italic" data-design-text-token="body-lg">
+              "Ketuk toples di samping untuk menarik satu doa manis hari ini."
+            </p>
+            <button
+              id="draw-wish-btn-text"
+              type="button"
+              class="self-start inline-flex items-center gap-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant/60 px-3 py-1 font-label text-label-sm text-primary hover:bg-surface-container transition-colors"
+            >
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-sm">AMBIL SATU HARAPAN</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tactile Flip Keepsake Notes -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline justify-between border-b border-outline-variant/60 pb-gutter-xs">
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Catatan Kecil</h2>
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">KETUK UNTUK BALIK</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <!-- Note 1 -->
+          <div
+            role="button"
+            tabindex="0"
+            class="flip-card cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-md"
+          >
+            <div class="flip-face-front bg-surface-container-lowest rounded-md p-gutter-lg border border-outline-variant/70 shadow-sm flex items-center justify-between gap-gutter-md min-h-24 transition-colors hover:border-primary/40">
+              <div class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">CATATAN 01</span>
+                <h3 class="font-headline text-headline-md text-on-surface italic" data-design-text-token="headline-md">Tentang suaramu...</h3>
+              </div>
+              <span class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-primary" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">favorite</span>
+              </span>
+            </div>
+            <div hidden class="flip-face-back bg-primary text-on-primary rounded-md p-gutter-lg shadow-sm flex items-center min-h-24 anim-note-pop">
+              <p class="font-body text-body-md text-pretty" data-design-text-token="body-md">
+                Setiap kali dengar suara atau baca chat darimu, capekku seharian langsung hilang. Tetaplah jadi Natasya yang ceria ya!
+              </p>
+            </div>
+          </div>
+
+          <!-- Note 2 -->
+          <div
+            role="button"
+            tabindex="0"
+            class="flip-card cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-md"
+          >
+            <div class="flip-face-front bg-surface-container-low rounded-md p-gutter-lg border border-outline-variant/60 shadow-sm flex items-center justify-between gap-gutter-md min-h-24 transition-colors hover:border-secondary/40">
+              <div class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-secondary" data-design-text-token="label-sm">CATATAN 02</span>
+                <h3 class="font-headline text-headline-md text-on-surface italic" data-design-text-token="headline-md">Tentang hari kita bertemu...</h3>
+              </div>
+              <span class="w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-secondary" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+              </span>
+            </div>
+            <div hidden class="flip-face-back bg-secondary text-on-secondary rounded-md p-gutter-lg shadow-sm flex items-center min-h-24 anim-note-pop">
+              <p class="font-body text-body-md text-pretty" data-design-text-token="body-md">
+                Suatu hari nanti kita nggak perlu lagi nitip rindu lewat layar. Aku nggak sabar menunggu hari pertama kita ketemu langsung.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Editorial Chapter Turn Footer -->
+    <footer class="relative z-10 px-page-margin py-gutter-lg border-t border-outline-variant/60 flex items-center justify-between">
+      <a
+        href="../tiup-lilin/TiupLilin.html"
+        class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface-variant hover:text-primary transition-colors"
+      >
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-sm">Tiup Lilin</span>
+      </a>
+      <a
+        href="../pesan-rahasia/PesanRahasia.html"
+        class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:opacity-80 transition-opacity"
+      >
+        <span data-design-text-token="label-lg">Lanjut: Pesan Rahasia</span>
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_forward</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const burstLayer = document.getElementById('burst-layer');
+
+      function spawnParticles(count, colors) {
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement('span');
+          const size = 13 + Math.random() * 11;
+          el.textContent = i % 2 === 0 ? '♥' : '✦';
+          el.style.position = 'absolute';
+          el.style.left = (12 + Math.random() * 76) + '%';
+          el.style.bottom = '84px';
+          el.style.fontSize = size + 'px';
+          el.style.lineHeight = '1';
+          el.style.color = colors[i % colors.length];
+          el.style.animation = 'heartBurst ' + (1.0 + Math.random() * 0.8) + 's ease-out forwards';
+          el.style.transform = 'translateX(' + ((Math.random() - 0.5) * 90) + 'px)';
+          burstLayer.appendChild(el);
+          setTimeout(function () { el.remove(); }, 1850);
+        }
+      }
+
+      const wishes = [
+        'Semoga setiap pagi Natasya selalu dimulai dengan senyum, meski kita masih menyapa lewat layar.',
+        'Semoga tahun ini akhirnya membawa hari di mana kita bisa bertemu langsung untuk pertama kalinya.',
+        'Semoga semua mimpi kecil maupun besarmu satu per satu jadi nyata, dan aku bisa ikut merayakannya.',
+        'Semoga sinyal, waktu, dan jarak nggak pernah bikin kita capek untuk saling jaga.',
+        'Dan semoga saat kita akhirnya ketemu nanti, semua penantian ini terasa sepadan.'
+      ];
+      let wishIndex = 0;
+      const wishNoteText = document.getElementById('wish-note-text');
+      const wishCountText = document.getElementById('wish-count-text');
+      const wishJarSvg = document.getElementById('wish-jar-svg');
+
+      function drawWish() {
+        wishNoteText.textContent = '"' + wishes[wishIndex] + '"';
+        wishNoteText.classList.remove('anim-note-pop');
+        void wishNoteText.offsetWidth;
+        wishNoteText.classList.add('anim-note-pop');
+
+        wishJarSvg.style.transform = 'rotate(-7deg) scale(1.06)';
+        setTimeout(function () { wishJarSvg.style.transform = 'rotate(0deg) scale(1)'; }, 200);
+
+        wishIndex = (wishIndex + 1) % wishes.length;
+        const remaining = wishes.length - wishIndex;
+        wishCountText.textContent = (remaining === 0 ? wishes.length : remaining) + ' DOA TERSIMPAN';
+        spawnParticles(8, ['#B83B5E', '#FC9E82', '#FFB1C0']);
+      }
+
+      document.getElementById('draw-wish-btn').addEventListener('click', drawWish);
+      document.getElementById('draw-wish-btn-text').addEventListener('click', drawWish);
+
+      document.querySelectorAll('.flip-card').forEach(function (card) {
+        card.addEventListener('click', function () {
+          const front = card.querySelector('.flip-face-front');
+          const back = card.querySelector('.flip-face-back');
+          const isFlipped = !back.hidden;
+          front.hidden = !isFlipped;
+          back.hidden = isFlipped;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
